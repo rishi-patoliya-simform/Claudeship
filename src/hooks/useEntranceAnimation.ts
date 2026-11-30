@@ -35,11 +35,12 @@ const useEntranceAnimation = (delay: number = 0): EntranceAnimationStyle => {
 
   useEffect(() => {
     let animation: Animated.CompositeAnimation | undefined;
-    let isMounted = true;
+    // isReduceMotionEnabled() takes no signal, so the controller marks the result as stale on unmount
+    const controller = new AbortController();
 
     AccessibilityInfo.isReduceMotionEnabled()
       .then((reduceMotion) => {
-        if (!isMounted) return;
+        if (controller.signal.aborted) return;
         if (reduceMotion) {
           progress.setValue(1);
           return;
@@ -54,11 +55,11 @@ const useEntranceAnimation = (delay: number = 0): EntranceAnimationStyle => {
         animation.start();
       })
       .catch(() => {
-        if (isMounted) progress.setValue(1);
+        if (!controller.signal.aborted) progress.setValue(1);
       });
 
     return () => {
-      isMounted = false;
+      controller.abort();
       animation?.stop();
     };
   }, [delay, progress]);

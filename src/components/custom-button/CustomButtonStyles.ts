@@ -9,6 +9,9 @@ export const PRESSED_SCALE = 0.96;
 /** Opacity applied to the button while it is pressed. */
 export const PRESSED_OPACITY = 0.85;
 
+/** Opacity applied to the button while it is disabled. */
+export const DISABLED_OPACITY = 0.5;
+
 /** Spring config for the press-in animation (quick, no bounce). */
 export const PRESS_IN_SPRING = { speed: 40, bounciness: 0 };
 
@@ -119,8 +122,5 @@ export const buttonDefaultStyles = (theme: ThemeMode) =>
       height: scale(34),
       justifyContent: 'center',
       width: '100%'
-    },
-    disabledButtonStyle: {
-      opacity: 0.5
     }
   });

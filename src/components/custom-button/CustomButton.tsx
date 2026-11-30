@@ -1,5 +1,5 @@
 import debounce from 'lodash/debounce';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Pressable, type GestureResponderEvent } from 'react-native';
 import { useTheme } from '../../hooks';
 import { Spinner } from '../spinner';
@@ -8,6 +8,7 @@ import {
   activityIndicatorColor,
   buttonDefaultStyles,
   buttonVariantStyles,
+  DISABLED_OPACITY,
   getTextVariant,
   PRESS_IN_SPRING,
   PRESS_OUT_SPRING,
@@ -47,14 +48,20 @@ const CustomButton = ({
   const { styles: buttonStyles, theme } = useTheme(buttonDefaultStyles);
   const { styles: variantStyles } = useTheme(buttonVariantStyles);
   const pressProgress = useRef(new Animated.Value(0)).current;
+  const disabledOpacity = useRef(new Animated.Value(disabled ? DISABLED_OPACITY : 1)).current;
+  // Only tracked when `style` is a function, so static styles animate without JS re-renders
   const [pressed, setPressed] = useState<boolean>(false);
+  const isStyleFunction = typeof style === 'function';
+  const isInactive = loading || !!disabled;
 
   const titleVariant = titleProps?.variant ?? getTextVariant(variant);
 
   // Debounce the onPress function only if enableDebounce is true
   // onPress is kept in a ref so inline callbacks don't recreate (and reset) the debounce
   const onPressRef = useRef(onPress);
-  onPressRef.current = onPress;
+  useLayoutEffect(() => {
+    onPressRef.current = onPress;
+  }, [onPress]);
   const debouncedOnPress = useMemo(
     () =>
       enableDebounce
@@ -80,30 +87,46 @@ const CustomButton = ({
     [pressProgress]
   );
 
+  // Keep the disabled opacity in the animated pipeline so it never fights the press opacity
+  useEffect(() => {
+    disabledOpacity.setValue(disabled ? DISABLED_OPACITY : 1);
+  }, [disabled, disabledOpacity]);
+
+  // Pressable may skip onPressOut when it becomes disabled mid-press, so release here
+  useEffect(() => {
+    if (isInactive) {
+      setPressed(false);
+      animateTo(0);
+    }
+  }, [isInactive, animateTo]);
+
   const handlePressIn = useCallback(
     (event: GestureResponderEvent) => {
-      setPressed(true);
+      if (isStyleFunction) setPressed(true);
       animateTo(1);
       onPressIn?.(event);
     },
-    [animateTo, onPressIn]
+    [animateTo, isStyleFunction, onPressIn]
   );
 
   const handlePressOut = useCallback(
     (event: GestureResponderEvent) => {
-      setPressed(false);
+      if (isStyleFunction) setPressed(false);
       animateTo(0);
       onPressOut?.(event);
     },
-    [animateTo, onPressOut]
+    [animateTo, isStyleFunction, onPressOut]
   );
 
   const pressAnimationStyle = useMemo(
     () => ({
-      opacity: pressProgress.interpolate({
-        inputRange: [0, 1],
-        outputRange: [1, PRESSED_OPACITY]
-      }),
+      opacity: Animated.multiply(
+        pressProgress.interpolate({
+          inputRange: [0, 1],
+          outputRange: [1, PRESSED_OPACITY]
+        }),
+        disabledOpacity
+      ),
       transform: [
         {
           scale: pressProgress.interpolate({
@@ -113,7 +136,7 @@ const CustomButton = ({
         }
       ]
     }),
-    [pressProgress]
+    [pressProgress, disabledOpacity]
   );
 
   return (
@@ -122,10 +145,12 @@ const CustomButton = ({
         buttonStyles.defaultButtonStyle,
         variantStyles[variant],
         pressAnimationStyle,
-        disabled && buttonStyles.disabledButtonStyle,
-        typeof style === 'function' ? style({ pressed, hovered: false }) : style
+        isStyleFunction ? style({ pressed, hovered: false }) : style
       ]}
-      disabled={loading || disabled}
+      accessibilityRole="button"
+      accessibilityLabel={title}
+      accessibilityState={{ disabled: isInactive, busy: loading }}
+      disabled={isInactive}
       onPress={handleOnPress}
       onPressIn={handlePressIn}
       onPressOut={handlePressOut}
