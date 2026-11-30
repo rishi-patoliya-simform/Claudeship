@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { Colors, type ThemeMode } from '../../theme';
+import { Colors, scale, type ThemeMode } from '../../theme';
 
 /**
  * A StyleSheet object that contains all of the home screen styles.
@@ -8,6 +8,10 @@ import { Colors, type ThemeMode } from '../../theme';
  */
 const styles = (theme: ThemeMode) =>
   StyleSheet.create({
+    content: {
+      gap: scale(12),
+      padding: scale(20)
+    },
     screenView: {
       backgroundColor: Colors[theme]?.white,
       flex: 1

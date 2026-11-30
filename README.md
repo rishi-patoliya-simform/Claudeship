@@ -6,7 +6,7 @@ Bundle Id / Package Name: com.simform.claudeship
 
 ---
 
-## Project Desctiption
+## Project Description
 
 A claudeship boilerplate to kickstart your project with some commonly used setups, components, navigation and screens.
 
@@ -28,12 +28,12 @@ A claudeship boilerplate to kickstart your project with some commonly used setup
      ```bash
      yarn run ios
      ```
-    - Run iOS app in preview envrionment 
+    - Run iOS app in preview environment 
     
      ```bash
      yarn run ios:preview
     ```
-    - Run iOS app in production envrionment
+    - Run iOS app in production environment
 
      ```bash
      yarn run ios:prod

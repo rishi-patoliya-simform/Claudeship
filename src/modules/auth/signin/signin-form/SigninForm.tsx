@@ -1,8 +1,8 @@
 import React, { createRef } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { Animated, StyleSheet, Text, TextInput, View } from 'react-native';
 import { CustomButton } from '../../../../components';
 import { ROUTES, Strings } from '../../../../constants';
-import { useTheme } from '../../../../hooks';
+import { useEntranceAnimation, useTheme } from '../../../../hooks';
 import { AuthSelectors, useAppSelector } from '../../../../redux';
 import { Colors } from '../../../../theme';
 import { navigateWithParam } from '../../../../utils';
@@ -22,6 +22,7 @@ export default function SigninForm({
   errors
 }: SigninFormPropsType): React.ReactElement {
   const { styles, theme } = useTheme(styleSheet);
+  const entranceStyle = useEntranceAnimation();
   const loading = useAppSelector<boolean>(AuthSelectors.getLoading);
   const inputPasswordRef: React.LegacyRef<TextInput> = createRef();
   const disabled: boolean = isRemainingToFillForm(values, errors);
@@ -30,7 +31,7 @@ export default function SigninForm({
     (values.password?.length ?? 0) ? errors.password : '';
 
   return (
-    <View style={styles.formContainer}>
+    <Animated.View style={[styles.formContainer, entranceStyle]}>
       <Text style={styles.titleText}>{Strings.Auth.signInTitle}</Text>
       <Text style={styles.subtitleText}>{Strings.Auth.signInSubtitle}</Text>
       <TextInput
@@ -79,6 +80,6 @@ export default function SigninForm({
           </Text>
         </Text>
       </View>
-    </View>
+    </Animated.View>
   );
 }
