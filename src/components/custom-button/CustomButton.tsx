@@ -1,5 +1,5 @@
 import debounce from 'lodash/debounce';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Pressable, type GestureResponderEvent } from 'react-native';
 import { useTheme } from '../../hooks';
 import { Spinner } from '../spinner';
@@ -48,13 +48,17 @@ const CustomButton = ({
   const { styles: variantStyles } = useTheme(buttonVariantStyles);
   const pressProgress = useRef(new Animated.Value(0)).current;
   const [pressed, setPressed] = useState<boolean>(false);
+  // Pressed state is only needed for a function-style `style`; skip the re-render otherwise
+  const tracksPressed = typeof style === 'function';
 
   const titleVariant = titleProps?.variant ?? getTextVariant(variant);
 
   // Debounce the onPress function only if enableDebounce is true
   // onPress is kept in a ref so inline callbacks don't recreate (and reset) the debounce
   const onPressRef = useRef(onPress);
-  onPressRef.current = onPress;
+  useLayoutEffect(() => {
+    onPressRef.current = onPress;
+  }, [onPress]);
   const debouncedOnPress = useMemo(
     () =>
       enableDebounce
@@ -82,20 +86,20 @@ const CustomButton = ({
 
   const handlePressIn = useCallback(
     (event: GestureResponderEvent) => {
-      setPressed(true);
+      if (tracksPressed) setPressed(true);
       animateTo(1);
       onPressIn?.(event);
     },
-    [animateTo, onPressIn]
+    [animateTo, onPressIn, tracksPressed]
   );
 
   const handlePressOut = useCallback(
     (event: GestureResponderEvent) => {
-      setPressed(false);
+      if (tracksPressed) setPressed(false);
       animateTo(0);
       onPressOut?.(event);
     },
-    [animateTo, onPressOut]
+    [animateTo, onPressOut, tracksPressed]
   );
 
   const pressAnimationStyle = useMemo(
