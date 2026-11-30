@@ -1,8 +1,8 @@
 import React, { createRef } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { Animated, StyleSheet, Text, TextInput, View } from 'react-native';
 import { CustomButton } from '../../../../components';
 import { Strings } from '../../../../constants';
-import { useTheme } from '../../../../hooks';
+import { useEntranceAnimation, useTheme } from '../../../../hooks';
 import { AuthSelectors, useAppSelector } from '../../../../redux';
 import { Colors } from '../../../../theme';
 import { navigateBack } from '../../../../utils';
@@ -22,6 +22,7 @@ export default function SignupForm({
   errors
 }: SignupFormPropsType): React.ReactElement {
   const { styles, theme } = useTheme(styleSheet);
+  const entranceStyle = useEntranceAnimation();
   const loading = useAppSelector<boolean>(AuthSelectors.getLoading);
   const inputEmailRef: React.LegacyRef<TextInput> = createRef();
   const inputPasswordRef: React.LegacyRef<TextInput> = createRef();
@@ -33,7 +34,7 @@ export default function SignupForm({
     (values.password?.length ?? 0) ? errors.password : '';
 
   return (
-    <View style={styles.formContainer}>
+    <Animated.View style={[styles.formContainer, entranceStyle]}>
       <Text style={styles.titleText}>{Strings.Auth.signUpTitle}</Text>
       <Text style={styles.subtitleText}>{Strings.Auth.signUpSubtitle}</Text>
       <TextInput
@@ -99,6 +100,6 @@ export default function SignupForm({
           </Text>
         </Text>
       </View>
-    </View>
+    </Animated.View>
   );
 }

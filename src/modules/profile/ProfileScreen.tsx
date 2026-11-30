@@ -1,8 +1,8 @@
 import React, { type FC } from 'react';
-import { View } from 'react-native';
+import { Animated, View } from 'react-native';
 import { CustomButton } from '../../components';
 import { Strings } from '../../constants';
-import { useTheme } from '../../hooks';
+import { useEntranceAnimation, useTheme } from '../../hooks';
 import { AuthActions, useAppDispatch } from '../../redux';
 import styleSheet from './ProfileStyles';
 
@@ -13,14 +13,17 @@ import styleSheet from './ProfileStyles';
 const ProfileScreen: FC = (): React.ReactElement => {
   const { styles } = useTheme(styleSheet);
   const dispatch = useAppDispatch();
+  const entranceStyle = useEntranceAnimation();
   return (
     <View style={styles.screenView}>
-      <CustomButton
-        style={styles.logoutButton}
-        title={Strings.Profile.btnLogout}
-        variant="solid"
-        onPress={() => dispatch(AuthActions.logout())}
-      />
+      <Animated.View style={entranceStyle}>
+        <CustomButton
+          style={styles.logoutButton}
+          title={Strings.Profile.btnLogout}
+          variant="solid"
+          onPress={() => dispatch(AuthActions.logout())}
+        />
+      </Animated.View>
     </View>
   );
 };

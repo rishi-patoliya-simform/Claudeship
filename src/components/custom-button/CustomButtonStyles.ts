@@ -3,6 +3,18 @@ import { ApplicationStyles, Colors, scale, type ThemeMode } from '../../theme';
 import { type TextVariant } from '../text';
 import { type CustomButtonVariant } from './CustomButtonTypes';
 
+/** Scale applied to the button while it is pressed. */
+export const PRESSED_SCALE = 0.96;
+
+/** Opacity applied to the button while it is pressed. */
+export const PRESSED_OPACITY = 0.85;
+
+/** Spring config for the press-in animation (quick, no bounce). */
+export const PRESS_IN_SPRING = { speed: 40, bounciness: 0 };
+
+/** Spring config for the release animation (small bounce back). */
+export const PRESS_OUT_SPRING = { speed: 20, bounciness: 8 };
+
 /**
  * Maps the button variant to the corresponding text variant.
  *
@@ -110,8 +122,5 @@ export const buttonDefaultStyles = (theme: ThemeMode) =>
     },
     disabledButtonStyle: {
       opacity: 0.5
-    },
-    pressedStyle: {
-      opacity: 0.6
     }
   });
